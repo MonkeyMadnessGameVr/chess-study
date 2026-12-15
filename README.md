@@ -1,4 +1,6 @@
 # Chess Study
+
+Open [Chess Study](https://monkeymadnessgamevr.github.io/chess-study/) in a browser. To publish an update, test locally, commit the approved changes and push to `main`. The Deploy Chess Study workflow tests the production build and publishes it to the same URL.
 A board-first offline chess practice and analysis app. Choose which side Stockfish plays, press Start game, and move the opposite color by click, tap or drag. Stockfish replies on its own. The board initially faces the side Stockfish plays; Flip board changes the view only and is remembered. Scroll below the board for controls, engine readouts, history, import/export and logs.
 
 ## Run locally
