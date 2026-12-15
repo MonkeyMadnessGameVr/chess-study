@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#262522" />
+    <meta
+      name="description"
+      content="A private chess practice board with offline Stockfish analysis."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="/pieces/theme.css" />
+    <title>Chess Study · Practice board</title>
+  </head>
+  <body>
+    <main>
+      <section class="stage">
+        <div class="tabletop">
+          <header>
+            <h1><img src="./icon.svg" alt="" />Chess Study</h1>
+            <span class="engine-label"><i></i> Stockfish 19</span>
+          </header>
+          <div class="board-area">
+            <div id="board" aria-label="Chessboard"></div>
+            <div id="coordLabels" aria-hidden="true"></div>
+            <div
+              id="promotion"
+              hidden
+              aria-label="Choose promotion piece"
+            ></div>
+            <div id="result" hidden role="alert">
+              <strong id="resultText"></strong>
+              <div>
+                <button class="primary" id="resultRestart">Play again</button
+                ><button id="resultClose">View board</button>
+              </div>
+            </div>
+          </div>
+          <footer>
+            <span id="state" role="status">Ready to start</span
+            ><a href="#controls"
+              >Game controls <span aria-hidden="true">↓</span></a
+            >
+          </footer>
+        </div>
+      </section>
+      <div class="workbench" id="controls">
+        <h2>Game controls</h2>
+        <div class="panel">
+          <div class="fields">
+            <label
+              >AI-Controlled Side<select id="side">
+                <option value="w">White</option>
+                <option value="b">Black</option>
+                <option value="random">Random</option>
+              </select></label
+            ><label>Calculation preset<select id="preset"></select></label>
+          </div>
+          <p id="manual"></p>
+          <div class="actions">
+            <button class="primary" id="start">Start game</button
+            ><button id="reset">Reset game</button
+            ><button id="restart">Restart game</button
+            ><button id="undo">Undo turn</button
+            ><button id="flip">Flip board</button>
+          </div>
+          <p class="notice" id="notice" role="status"></p>
+          <button id="recover" hidden>Restart engine</button>
+        </div>
+        <details open>
+          <summary>Engine settings</summary>
+          <div class="inside">
+            <div id="custom" hidden>
+              <div class="fields">
+                <label
+                  >Search limit<select id="mode">
+                    <option value="movetime">Time</option>
+                    <option value="depth">Depth</option>
+                    <option value="nodes">Nodes</option>
+                  </select></label
+                ><label data-limit="movetime"
+                  >Time (ms)<input id="movetime" type="number" /></label
+                ><label data-limit="depth"
+                  >Depth (plies)<input id="depth" type="number" /></label
+                ><label data-limit="nodes"
+                  >Nodes<input id="nodes" type="number"
+                /></label>
+              </div>
+            </div>
+            <div class="fields">
+              <label
+                >Engine build<select id="build">
+                  <option value="auto">Strongest available</option>
+                  <option value="single">Full, single thread</option>
+                  <option value="lite">Lite (weaker, 2 MB)</option>
+                </select></label
+              ><label>Threads<input id="threads" type="number" /></label
+              ><label>Hash (MiB)<input id="hash" type="number" /></label>
+            </div>
+            <p id="threadNote"></p>
+            <p id="engineStatus"></p>
+            <dl id="stats"></dl>
+            <p id="pvLine"></p>
+            <p>
+              Evaluation is shown from White’s perspective. Positive values
+              favor White.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Appearance &amp; interaction</summary>
+          <div class="inside">
+            <div class="fields">
+              <label
+                >Board colors<select id="theme">
+                  <option>Classic green</option>
+                  <option>Walnut</option>
+                  <option>Slate</option>
+                </select></label
+              ><label>Board size (%)<input type="number" id="size" /></label
+              ><label>Animation (ms)<input type="number" id="speed" /></label>
+            </div>
+            <div id="toggles" class="checks"></div>
+          </div>
+        </details>
+        <details>
+          <summary>Move history</summary>
+          <div class="inside">
+            <table>
+              <thead>
+                <tr>
+                  <th>Move</th>
+                  <th id="whiteHead">White</th>
+                  <th id="blackHead">Black</th>
+                </tr>
+              </thead>
+              <tbody id="history"></tbody>
+            </table>
+            <div class="actions">
+              <button data-copy="pgn">Copy current PGN</button
+              ><button data-copy="fen">Copy current FEN</button
+              ><button id="export">Download PGN</button>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary>Position analysis</summary>
+          <div class="inside">
+            <label
+              >FEN or PGN<textarea
+                id="notation"
+                rows="4"
+                spellcheck="false"
+              ></textarea>
+            </label>
+            <div class="actions">
+              <button id="fen">Import FEN</button
+              ><button id="pgn">Import PGN</button
+              ><button id="resume">Play from position</button>
+            </div>
+            <hr />
+            <label
+              ><input id="multi" type="checkbox" /> Analyze top three
+              moves</label
+            >
+            <div class="actions">
+              <button id="analyze">Analyze position</button
+              ><button id="copyBest" disabled>Copy best move</button>
+            </div>
+            <output id="candidates"></output>
+            <p id="analysisMessage" role="status"></p>
+          </div>
+        </details>
+        <details id="debug">
+          <summary>Debugging and logs</summary>
+          <div class="inside">
+            <label
+              ><input id="verbose" type="checkbox" /> Verbose logging</label
+            >
+            <div class="fields filters">
+              <label>Level<select id="level"></select></label
+              ><label>Category<input id="category" /></label
+              ><label>Session<input id="sessionFilter" /></label
+              ><label>Search ID<input id="searchFilter" /></label
+              ><label>Search text<input id="query" /></label>
+            </div>
+            <pre id="logview"></pre>
+            <div class="actions">
+              <button data-copy="all">Copy all logs</button
+              ><button data-copy="errors">Copy error logs</button
+              ><button data-copy="report">Copy diagnostic report</button
+              ><button data-copy="fen">Copy FEN</button
+              ><button data-copy="pgn">Copy PGN</button
+              ><button id="download">Download logs</button
+              ><button id="clear">Clear logs</button>
+            </div>
+          </div>
+        </details>
+        <div class="credits">
+          <span id="offline">Preparing offline files…</span
+          ><a href="./licenses/NOTICE.txt">Licenses &amp; source</a>
+        </div>
+      </div>
+    </main>
+    <div id="toast" role="status"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

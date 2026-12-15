@@ -1,0 +1,25 @@
+{
+  "name": "chess-study",
+  "version": "1.0.0",
+  "description": "Offline Stockfish chess practice and analysis",
+  "scripts": {
+    "test": "vitest run --dir tests rules.test.ts",
+    "dev": "node scripts/assets.mjs && vite",
+    "build": "node scripts/assets.mjs && tsc --noEmit && vite build && node scripts/offline.mjs",
+    "preview": "vite preview",
+    "e2e": "playwright test"
+  },
+  "license": "GPL-3.0",
+  "type": "module",
+  "dependencies": {
+    "@lichess-org/chessground": "10.1.1",
+    "chess.js": "1.4.0",
+    "stockfish": "19.0.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
+  }
+}

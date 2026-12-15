@@ -1,0 +1,10 @@
+node_modules/
+.serena/
+dist/
+public/engine/
+public/pieces/
+public/licenses/
+public/source/
+playwright-report/
+test-results/
+*.log
